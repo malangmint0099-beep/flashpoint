@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12161b">
+  <link rel="icon" href="assets/flashpoint-mark.jpg">
+  <link rel="apple-touch-icon" href="assets/flashpoint-mark.jpg">
+  <meta name="description" content="Flashpoint – ค้นหา จอง และชำระค่าชาร์จรถไฟฟ้าในแอปเดียว">
+  <title>Flashpoint – ชาร์จรถไฟฟ้า</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <main id="main">
+      <!-- แผนที่ (คงอยู่ตลอดเพื่อไม่ต้องโหลดใหม่) -->
+      <section id="view-map" class="view" aria-label="แผนที่สถานีชาร์จ">
+        <div id="map"></div>
+
+        <div class="map-top">
+          <div class="search-row">
+            <div class="search-box">
+              <span class="search-ic" aria-hidden="true"></span>
+              <input id="q" type="search" placeholder="ค้นหาสถานี ย่าน หรือจังหวัด" autocomplete="off" aria-label="ค้นหาสถานีชาร์จ">
+              <button id="qclear" class="icon-btn sm" data-act="clearSearch" aria-label="ล้างคำค้นหา" hidden></button>
+            </div>
+            <button id="btnFilter" class="icon-btn raised" data-act="openFilters" aria-label="ตัวกรอง"></button>
+            <button id="btnBell" class="icon-btn raised bell" data-act="go" data-to="notifications" aria-label="การแจ้งเตือน"></button>
+          </div>
+          <div id="suggest" class="suggest" hidden></div>
+          <div id="chips" class="chips" role="toolbar" aria-label="ตัวกรองด่วน"></div>
+        </div>
+
+        <div class="map-fabs">
+          <button id="btnLocate" class="fab" data-act="locate" aria-label="ไปยังตำแหน่งของฉัน"></button>
+        </div>
+        <button id="btnList" class="list-pill" data-act="openList"></button>
+      </section>
+
+      <!-- หน้าอื่น ๆ -->
+      <section id="view-page" class="view page" hidden></section>
+    </main>
+
+    <nav id="tabbar" aria-label="เมนูหลัก">
+      <button class="tab" data-act="go" data-to="home" data-tab="home"><span class="tab-ic" data-icon="home"></span><span>Home</span></button>
+      <button class="tab" data-act="go" data-to="map" data-tab="map"><span class="tab-ic" data-icon="map"></span><span>Map</span></button>
+      <div class="tab-center">
+        <button class="tab scan-fab tab-charge" data-act="scan" data-tab="scan" aria-label="สแกนเพื่อเริ่มชาร์จ"><span class="tab-ic" data-icon="scan"></span></button>
+        <span class="scan-lbl">Scan</span>
+      </div>
+      <button class="tab" data-act="go" data-to="insights" data-tab="insights"><span class="tab-ic" data-icon="bars"></span><span>Insights</span></button>
+      <button class="tab" data-act="go" data-to="account" data-tab="profile"><span class="tab-ic" data-icon="user"></span><span>Profile</span></button>
+    </nav>
+
+    <div id="sheet-root"></div>
+    <div id="toast-root" aria-live="polite"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
