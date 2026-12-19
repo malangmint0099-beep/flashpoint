@@ -1,0 +1,171 @@
+/* ข้อมูลจำลองสำหรับต้นแบบ (Prototype) – ในระบบจริงจะดึงจาก API ของแบ็กเอนด์ */
+'use strict';
+
+const PLUGS = {
+  'CCS2':    { kind: 'DC', label: 'CCS2',    desc: 'Combined Charging System Type 2 – หัวชาร์จเร็ว DC มาตรฐานรถยุโรป/จีนส่วนใหญ่' },
+  'CHAdeMO': { kind: 'DC', label: 'CHAdeMO', desc: 'หัวชาร์จเร็ว DC มาตรฐานญี่ปุ่น (เช่น Nissan Leaf)' },
+  'GB/T':    { kind: 'DC', label: 'GB/T',    desc: 'หัวชาร์จเร็ว DC มาตรฐานจีน' },
+  'Type 2':  { kind: 'AC', label: 'Type 2',  desc: 'หัวชาร์จ AC (ชาร์จปกติ) มาตรฐานที่รถส่วนใหญ่ในไทยรองรับ' },
+};
+
+const AMENITIES = {
+  cafe:       { label: 'ร้านกาแฟ',   e: '☕' },
+  restaurant: { label: 'ร้านอาหาร',  e: '🍜' },
+  toilet:     { label: 'ห้องน้ำ',     e: '🚻' },
+  wifi:       { label: 'Wi‑Fi ฟรี',  e: '📶' },
+  mall:       { label: 'ห้างฯ',       e: '🛍️' },
+  parking:    { label: 'จอดฟรี',     e: '🅿️' },
+  lounge:     { label: 'ห้องพักรอ',  e: '🛋️' },
+  carwash:    { label: 'ล้างรถ',      e: '🚿' },
+  roof:       { label: 'มีหลังคา',   e: '⛱️' },
+};
+
+/* type, power(kW), price(บาท/kWh), สถานะเริ่มต้น */
+const C = (type, power, price, status = 'available') => ({ type, kind: PLUGS[type].kind, power, price, status });
+const many = (n, ...args) => Array.from({ length: n }, () => C(...args));
+
+const STATIONS = [
+  { id: 's1', name: 'Flashpoint สยามสแควร์', area: 'ปทุมวัน', province: 'กรุงเทพฯ', address: 'ลานจอดชั้น B2 ถ.พระราม 1 แขวงปทุมวัน เขตปทุมวัน กรุงเทพฯ 10330',
+    lat: 13.7456, lng: 100.5341, hours: null, rating: 4.7, reviews: 812, parking: 'ฟรี 2 ชม. ขณะชาร์จ',
+    connectors: [C('CCS2', 120, 7.5), C('CCS2', 120, 7.5, 'charging'), C('CHAdeMO', 50, 7.0), C('Type 2', 22, 5.5), C('Type 2', 22, 5.5, 'charging')],
+    amenities: ['mall', 'cafe', 'restaurant', 'toilet', 'wifi', 'roof'] },
+  { id: 's2', name: 'Flashpoint อโศก–สุขุมวิท', area: 'วัฒนา', province: 'กรุงเทพฯ', address: 'ถ.สุขุมวิท 21 แขวงคลองเตยเหนือ เขตวัฒนา กรุงเทพฯ 10110',
+    lat: 13.7370, lng: 100.5603, hours: ['06:00', '24:00'], rating: 4.5, reviews: 433, parking: 'ฟรีขณะชาร์จ',
+    connectors: [C('CCS2', 180, 8.0, 'charging'), C('CCS2', 180, 8.0), C('Type 2', 22, 5.5)],
+    amenities: ['cafe', 'toilet', 'wifi'] },
+  { id: 's3', name: 'Flashpoint สีลม', area: 'บางรัก', province: 'กรุงเทพฯ', address: 'อาคารจอดรถ ถ.สีลม แขวงสุริยวงศ์ เขตบางรัก กรุงเทพฯ 10500',
+    lat: 13.7262, lng: 100.5290, hours: ['10:00', '22:00'], rating: 4.2, reviews: 198, parking: '20 บาท/ชม.',
+    connectors: [...many(3, 'Type 2', 11, 5.0), C('Type 2', 22, 5.5, 'charging')],
+    amenities: ['mall', 'restaurant', 'toilet', 'roof'] },
+  { id: 's4', name: 'Flashpoint อารีย์', area: 'พญาไท', province: 'กรุงเทพฯ', address: 'ซ.อารีย์ 1 แขวงสามเสนใน เขตพญาไท กรุงเทพฯ 10400',
+    lat: 13.7797, lng: 100.5446, hours: ['07:00', '22:00'], rating: 4.6, reviews: 151, parking: 'ฟรีขณะชาร์จ',
+    connectors: [C('CCS2', 60, 7.0, 'charging'), C('Type 2', 7, 4.5), C('Type 2', 7, 4.5)],
+    amenities: ['cafe', 'wifi'] },
+  { id: 's5', name: 'Flashpoint จตุจักร Hub', area: 'จตุจักร', province: 'กรุงเทพฯ', address: 'ถ.กำแพงเพชร 2 แขวงจตุจักร เขตจตุจักร กรุงเทพฯ 10900',
+    lat: 13.8029, lng: 100.5530, hours: null, rating: 4.8, reviews: 1290, parking: 'ฟรี',
+    connectors: [C('CCS2', 150, 7.5), C('CCS2', 150, 7.5, 'charging'), C('CCS2', 150, 7.5), C('CCS2', 150, 7.5, 'charging'), C('CHAdeMO', 50, 7.0), C('GB/T', 60, 7.0, 'offline')],
+    amenities: ['restaurant', 'toilet', 'parking', 'lounge', 'roof', 'wifi'] },
+  { id: 's6', name: 'Flashpoint บางนา', area: 'บางนา', province: 'กรุงเทพฯ', address: 'ถ.บางนา-ตราด กม.3 แขวงบางนา เขตบางนา กรุงเทพฯ 10260',
+    lat: 13.6686, lng: 100.6346, hours: null, rating: 4.4, reviews: 640, parking: 'ฟรี 3 ชม.',
+    connectors: [C('CCS2', 120, 7.5, 'charging'), C('CCS2', 120, 7.5, 'charging'), C('CCS2', 120, 7.5, 'charging'), C('Type 2', 22, 5.5, 'charging'), C('Type 2', 22, 5.5, 'charging')],
+    amenities: ['mall', 'cafe', 'toilet', 'restaurant'] },
+  { id: 's7', name: 'Flashpoint พระราม 9', area: 'ห้วยขวาง', province: 'กรุงเทพฯ', address: 'ถ.พระราม 9 แขวงห้วยขวาง เขตห้วยขวาง กรุงเทพฯ 10310',
+    lat: 13.7579, lng: 100.5652, hours: ['10:00', '22:00'], rating: 4.3, reviews: 377, parking: 'ฟรี 2 ชม.',
+    connectors: [C('CCS2', 90, 7.5), C('CCS2', 90, 7.5), ...many(4, 'Type 2', 22, 5.5)],
+    amenities: ['mall', 'restaurant', 'toilet', 'wifi', 'roof'] },
+  { id: 's8', name: 'Flashpoint ทองหล่อ', area: 'วัฒนา', province: 'กรุงเทพฯ', address: 'ซ.สุขุมวิท 55 แขวงคลองตันเหนือ เขตวัฒนา กรุงเทพฯ 10110',
+    lat: 13.7310, lng: 100.5830, hours: null, rating: 3.9, reviews: 88, parking: '30 บาท/ชม.',
+    connectors: [C('Type 2', 7, 4.5, 'offline'), C('Type 2', 7, 4.5, 'offline'), C('Type 2', 7, 4.5, 'offline'), C('Type 2', 7, 4.5, 'offline')],
+    amenities: ['cafe', 'wifi'] },
+  { id: 's9', name: 'Flashpoint ลาดพร้าว', area: 'จตุจักร', province: 'กรุงเทพฯ', address: 'ถ.ลาดพร้าว แขวงจอมพล เขตจตุจักร กรุงเทพฯ 10900',
+    lat: 13.8160, lng: 100.5610, hours: ['10:00', '22:00'], rating: 4.1, reviews: 265, parking: 'ฟรี 2 ชม.',
+    connectors: [C('CCS2', 120, 7.5), C('CHAdeMO', 50, 7.0), C('Type 2', 22, 5.5, 'charging')],
+    amenities: ['mall', 'toilet', 'restaurant'] },
+  { id: 's10', name: 'Flashpoint พระราม 2', area: 'บางขุนเทียน', province: 'กรุงเทพฯ', address: 'ถ.พระราม 2 แขวงแสมดำ เขตบางขุนเทียน กรุงเทพฯ 10150',
+    lat: 13.6640, lng: 100.4370, hours: null, rating: 4.6, reviews: 902, parking: 'ฟรี',
+    connectors: [C('CCS2', 180, 8.0), C('CCS2', 180, 8.0, 'charging'), C('CCS2', 180, 8.0), C('CCS2', 180, 8.0), C('GB/T', 120, 7.5)],
+    amenities: ['restaurant', 'toilet', 'cafe', 'carwash', 'roof'] },
+  { id: 's11', name: 'Flashpoint บางใหญ่', area: 'บางใหญ่', province: 'นนทบุรี', address: 'ถ.กาญจนาภิเษก ต.เสาธงหิน อ.บางใหญ่ จ.นนทบุรี 11140',
+    lat: 13.8760, lng: 100.4090, hours: ['10:00', '22:00'], rating: 4.4, reviews: 410, parking: 'ฟรี',
+    connectors: [C('CCS2', 120, 7.5), C('CCS2', 120, 7.5, 'charging'), C('Type 2', 22, 5.5), C('Type 2', 22, 5.5)],
+    amenities: ['mall', 'restaurant', 'toilet'] },
+  { id: 's12', name: 'Flashpoint เมืองทองธานี', area: 'ปากเกร็ด', province: 'นนทบุรี', address: 'ถ.แจ้งวัฒนะ-ปากเกร็ด ต.บ้านใหม่ อ.ปากเกร็ด จ.นนทบุรี 11120',
+    lat: 13.9130, lng: 100.5470, hours: ['08:00', '22:00'], rating: 4.0, reviews: 132, parking: 'ฟรี',
+    connectors: [C('CCS2', 60, 7.0), C('CCS2', 60, 7.0), C('Type 2', 11, 5.0), C('Type 2', 11, 5.0, 'offline')],
+    amenities: ['parking', 'toilet'] },
+  { id: 's13', name: 'Flashpoint สุวรรณภูมิ', area: 'บางพลี', province: 'สมุทรปราการ', address: 'ถ.บางนา-ตราด ต.ราชาเทวะ อ.บางพลี จ.สมุทรปราการ 10540',
+    lat: 13.6900, lng: 100.7501, hours: null, rating: 4.7, reviews: 1024, parking: 'ฟรีขณะชาร์จ',
+    connectors: [C('CCS2', 180, 8.0), C('CCS2', 180, 8.0), C('CCS2', 180, 8.0, 'charging'), C('CCS2', 180, 8.0), C('CCS2', 180, 8.0, 'charging'), C('CCS2', 180, 8.0)],
+    amenities: ['lounge', 'cafe', 'toilet', 'wifi', 'roof'] },
+  { id: 's14', name: 'Flashpoint รังสิต', area: 'ธัญบุรี', province: 'ปทุมธานี', address: 'ถ.พหลโยธิน ต.ประชาธิปัตย์ อ.ธัญบุรี จ.ปทุมธานี 12130',
+    lat: 13.9890, lng: 100.6170, hours: ['10:00', '22:00'], rating: 4.2, reviews: 301, parking: 'ฟรี',
+    connectors: [C('CCS2', 120, 7.5, 'charging'), C('CCS2', 120, 7.5), C('CHAdeMO', 50, 7.0)],
+    amenities: ['mall', 'restaurant', 'toilet'] },
+  { id: 's15', name: 'Flashpoint ศรีราชา', area: 'ศรีราชา', province: 'ชลบุรี', address: 'ถ.สุขุมวิท ต.ศรีราชา อ.ศรีราชา จ.ชลบุรี 20110',
+    lat: 13.1680, lng: 100.9300, hours: null, rating: 4.5, reviews: 220, parking: 'ฟรี',
+    connectors: [C('CCS2', 150, 7.5), C('CCS2', 150, 7.5), C('Type 2', 22, 5.5)],
+    amenities: ['cafe', 'toilet', 'roof'] },
+  { id: 's16', name: 'Flashpoint พัทยา', area: 'บางละมุง', province: 'ชลบุรี', address: 'ถ.พัทยาสาย 3 ต.หนองปรือ อ.บางละมุง จ.ชลบุรี 20150',
+    lat: 12.9276, lng: 100.8771, hours: ['09:00', '23:00'], rating: 4.4, reviews: 578, parking: 'ฟรี 3 ชม.',
+    connectors: [C('CCS2', 120, 7.5), C('CCS2', 120, 7.5, 'charging'), C('CCS2', 120, 7.5), C('Type 2', 22, 5.5), C('Type 2', 22, 5.5)],
+    amenities: ['mall', 'restaurant', 'cafe', 'toilet'] },
+  { id: 's17', name: 'Flashpoint หัวหิน', area: 'หัวหิน', province: 'ประจวบคีรีขันธ์', address: 'ถ.เพชรเกษม ต.หัวหิน อ.หัวหิน จ.ประจวบคีรีขันธ์ 77110',
+    lat: 12.5684, lng: 99.9577, hours: null, rating: 4.6, reviews: 341, parking: 'ฟรี',
+    connectors: [C('CCS2', 120, 7.5), C('CCS2', 120, 7.5), C('Type 2', 22, 5.5)],
+    amenities: ['cafe', 'restaurant', 'toilet', 'wifi'] },
+  { id: 's18', name: 'Flashpoint อยุธยา', area: 'พระนครศรีอยุธยา', province: 'พระนครศรีอยุธยา', address: 'ถ.โรจนะ ต.ไผ่ลิง อ.พระนครศรีอยุธยา จ.พระนครศรีอยุธยา 13000',
+    lat: 14.3532, lng: 100.5689, hours: ['07:00', '21:00'], rating: 4.1, reviews: 96, parking: 'ฟรี',
+    connectors: [C('CCS2', 60, 7.0), C('CCS2', 60, 7.0, 'charging'), C('Type 2', 7, 4.5)],
+    amenities: ['restaurant', 'toilet'] },
+  { id: 's19', name: 'Flashpoint ปากช่อง–เขาใหญ่', area: 'ปากช่อง', province: 'นครราชสีมา', address: 'ถ.มิตรภาพ ต.ปากช่อง อ.ปากช่อง จ.นครราชสีมา 30130',
+    lat: 14.7080, lng: 101.4160, hours: null, rating: 4.8, reviews: 655, parking: 'ฟรี',
+    connectors: [C('CCS2', 150, 7.5), C('CCS2', 150, 7.5, 'charging'), C('CHAdeMO', 50, 7.0), C('Type 2', 22, 5.5)],
+    amenities: ['cafe', 'restaurant', 'toilet', 'roof', 'parking'] },
+  { id: 's20', name: 'Flashpoint บางแสน', area: 'เมืองชลบุรี', province: 'ชลบุรี', address: 'ถ.ลงหาดบางแสน ต.แสนสุข อ.เมืองชลบุรี จ.ชลบุรี 20130',
+    lat: 13.2830, lng: 100.9250, hours: ['08:00', '22:00'], rating: 4.3, reviews: 143, parking: 'ฟรี',
+    connectors: [C('Type 2', 22, 5.5), C('Type 2', 22, 5.5), C('CCS2', 60, 7.0)],
+    amenities: ['cafe', 'wifi'] },
+];
+STATIONS.forEach(s => s.connectors.forEach((c, i) => { c.id = `${s.id}-${i + 1}`; c.no = i + 1; }));
+
+const EV_MODELS = [
+  { model: 'BYD Atto 3', battery: 60.5, plug: 'CCS2', maxDC: 88, maxAC: 7 },
+  { model: 'BYD Dolphin', battery: 44.9, plug: 'CCS2', maxDC: 60, maxAC: 7 },
+  { model: 'BYD Seal', battery: 82.5, plug: 'CCS2', maxDC: 150, maxAC: 7 },
+  { model: 'MG4 Electric', battery: 51, plug: 'CCS2', maxDC: 117, maxAC: 6.6 },
+  { model: 'ORA Good Cat', battery: 47.8, plug: 'CCS2', maxDC: 64, maxAC: 6.6 },
+  { model: 'Tesla Model 3', battery: 60, plug: 'CCS2', maxDC: 170, maxAC: 11 },
+  { model: 'Tesla Model Y', battery: 75, plug: 'CCS2', maxDC: 250, maxAC: 11 },
+  { model: 'NETA V', battery: 38.5, plug: 'CCS2', maxDC: 50, maxAC: 6.6 },
+  { model: 'Hyundai Ioniq 5', battery: 72.6, plug: 'CCS2', maxDC: 220, maxAC: 11 },
+  { model: 'Volvo EX30', battery: 69, plug: 'CCS2', maxDC: 153, maxAC: 11 },
+  { model: 'Nissan Leaf', battery: 40, plug: 'CHAdeMO', maxDC: 50, maxAC: 6.6 },
+  { model: 'อื่น ๆ', battery: 60, plug: 'CCS2', maxDC: 100, maxAC: 7 },
+];
+
+const FAQ = [
+  { cat: 'การจอง', q: 'จองล่วงหน้าได้นานแค่ไหน และมีค่าใช้จ่ายไหม?', a: 'จองได้ล่วงหน้าสูงสุด 7 วัน โดยชำระค่ามัดจำการจอง 20 บาท ซึ่งจะนำไปหักออกจากค่าชาร์จจริงเมื่อคุณชาร์จเสร็จ' },
+  { cat: 'การจอง', q: 'ถ้ามาถึงช้ากว่าเวลาที่จองจะเป็นอย่างไร?', a: 'ระบบจะกันหัวชาร์จไว้ให้ 15 นาทีหลังเวลาเริ่มจอง หากไม่เช็คอินภายในเวลาดังกล่าว การจองจะหมดอายุและไม่คืนค่ามัดจำ' },
+  { cat: 'การจอง', q: 'ยกเลิกหรือแก้ไขการจองได้ไหม?', a: 'ได้ ที่แท็บ "การจอง" เลือกการจองแล้วกด "แก้ไข" หรือ "ยกเลิก" หากยกเลิกก่อนเวลาเริ่มอย่างน้อย 1 ชั่วโมง จะได้รับค่ามัดจำคืนเต็มจำนวน' },
+  { cat: 'การชาร์จ', q: 'ชาร์จเร็ว (DC) กับชาร์จช้า (AC) ต่างกันอย่างไร?', a: 'ชาร์จเร็ว DC (50–180 kW) ใช้หัว CCS2/CHAdeMO/GB/T ชาร์จ 20→80% ได้ใน 20–40 นาที ส่วนชาร์จ AC (7–22 kW) ใช้หัว Type 2 เหมาะกับการจอดนาน เช่น ระหว่างช้อปปิ้งหรือทำงาน' },
+  { cat: 'การชาร์จ', q: 'จะรู้ได้อย่างไรว่ารถชาร์จเสร็จแล้ว?', a: 'แอปจะแจ้งเตือนเมื่อแบตเตอรี่ถึงระดับเป้าหมายที่ตั้งไว้ เมื่อใกล้เสร็จ และเมื่อเกิดปัญหาระหว่างชาร์จ เปิดการแจ้งเตือนได้ที่ บัญชี > ตั้งค่าแอป' },
+  { cat: 'การชาร์จ', q: 'หัวชาร์จไม่จ่ายไฟหรือหยุดกลางคัน ต้องทำอย่างไร?', a: 'ลองถอดและเสียบหัวชาร์จใหม่ แล้วกด "ลองอีกครั้ง" ในหน้าชาร์จ หากยังไม่ได้ ให้กด "รายงานปัญหา" หรือโทรหาเจ้าหน้าที่ 24 ชม. ระบบจะเรียกเก็บเงินเฉพาะพลังงานที่ใช้ไปจริงเท่านั้น' },
+  { cat: 'การชำระเงิน', q: 'รองรับการชำระเงินช่องทางใดบ้าง?', a: 'บัตรเครดิต/เดบิต (Visa, Mastercard, JCB, UnionPay), พร้อมเพย์, TrueMoney Wallet และ Mobile Banking ข้อมูลบัตรจะถูกเข้ารหัสและประมวลผลโดยผู้ให้บริการชำระเงินที่ได้มาตรฐาน PCI DSS' },
+  { cat: 'การชำระเงิน', q: 'ทำไมมีรายการ "ค้างชำระ"?', a: 'เกิดขึ้นเมื่อการตัดเงินอัตโนมัติไม่สำเร็จ เช่น บัตรหมดอายุหรือวงเงินไม่พอ กด "ชำระ" ที่รายการนั้นในแท็บชำระเงินเพื่อชำระด้วยช่องทางอื่น' },
+  { cat: 'การชำระเงิน', q: 'ขอใบกำกับภาษีได้อย่างไร?', a: 'เปิดใบเสร็จจากประวัติการใช้งาน แล้วกด "ขอใบกำกับภาษี" ระบบจะส่งไฟล์ไปยังอีเมลที่ลงทะเบียนไว้ภายใน 24 ชั่วโมง' },
+  { cat: 'บัญชี', q: 'เปลี่ยนรถหรือประเภทหัวชาร์จที่ใช้ได้ที่ไหน?', a: 'ไปที่ บัญชี > แก้ไขโปรไฟล์ แล้วเลือกรุ่นรถ ระบบจะตั้งค่าความจุแบตเตอรี่และประเภทหัวชาร์จให้อัตโนมัติ เพื่อแนะนำสถานีที่เข้ากันได้' },
+];
+
+const REPORT_CATEGORIES = [
+  'หัวชาร์จเสีย / ไม่จ่ายไฟ',
+  'สถานีปิด / เข้าไม่ได้',
+  'มีรถอื่นจอดขวางช่องชาร์จ',
+  'ปัญหาการชำระเงิน',
+  'ปัญหาการจอง',
+  'แอปทำงานผิดพลาด',
+  'อื่น ๆ',
+];
+
+/* แบนเนอร์โปรโมชันหน้า Home (ข้อมูลสมมติ) – act: map | topup | station | bookings */
+const PROMOS = [
+  { cls: 'p1', tag: 'สถานีใหม่', title: 'Flashpoint ปากช่อง–เขาใหญ่', big: '150', unit: 'kW', sub: 'ชาร์จเร็ว DC เปิด 24 ชม. พร้อมคาเฟ่', foot: 'แวะชาร์จระหว่างทางขึ้นเขาใหญ่', cta: 'ดูสถานี', act: 'station', id: 's19' },
+  { cls: 'p2', tag: 'Wallet', title: 'เติม Wallet รับเครดิตเพิ่ม', big: '+5%', unit: '', sub: 'เมื่อเติมตั้งแต่ 500 บาทขึ้นไป', foot: 'จ่ายค่าชาร์จจาก Wallet อัตโนมัติ', cta: 'เติมเงิน', act: 'topup' },
+  { cls: 'p3', tag: 'จองล่วงหน้า', title: 'จองหัวชาร์จ ไม่ต้องรอคิว', big: '20', unit: 'บาท', sub: 'มัดจำหักจากค่าชาร์จจริง', foot: 'ยกเลิกก่อน 1 ชม. คืนเงินเต็มจำนวน', cta: 'จองเลย', act: 'map' },
+  { cls: 'p4', tag: 'เคล็ดลับ', title: 'ชาร์จถึง 80% เร็วกว่า', big: '80', unit: '%', sub: 'ถนอมแบตเตอรี่ และเปิดทางให้คนถัดไป', foot: 'ตั้งค่าเป้าหมายได้ในหน้าตั้งค่า', cta: 'ตั้งค่า', act: 'settings' },
+];
+
+/* ความเคลื่อนไหว / ข่าวสาร (ข้อมูลสมมติ) */
+const NEWS = [
+  { id: 'nw1', date: '2026-12-15', tag: 'สถานีใหม่', icon: 'pin', cls: 'p1', title: 'เปิดแล้ว! Flashpoint ปากช่อง–เขาใหญ่',
+    excerpt: 'สถานีชาร์จเร็ว DC 150 kW บนถนนมิตรภาพ เปิดให้บริการ 24 ชั่วโมง',
+    body: 'Flashpoint ปากช่อง–เขาใหญ่ เปิดให้บริการแล้วบนถนนมิตรภาพ มีหัวชาร์จ CCS2 150 kW 2 หัว, CHAdeMO 50 kW และ Type 2 22 kW รวม 4 หัว พร้อมคาเฟ่ ห้องน้ำ และที่จอดรถมีหลังคา เหมาะสำหรับแวะชาร์จระหว่างเดินทางขึ้นเขาใหญ่หรือไปภาคอีสาน จองล่วงหน้าผ่านแอปได้ทันที' },
+  { id: 'nw2', date: '2026-12-08', tag: 'อัปเดตแอป', icon: 'zap', cls: 'p3', title: 'ติดตามการชาร์จแบบเรียลไทม์ พร้อมกราฟกำลังไฟ',
+    excerpt: 'ดูระดับแบตเตอรี่ กำลังไฟ และค่าใช้จ่ายระหว่างชาร์จได้ทุกวินาที',
+    body: 'แอป Flashpoint เวอร์ชันล่าสุดแสดงระดับแบตเตอรี่ กำลังไฟ (kW) พลังงานที่ได้ และค่าใช้จ่ายแบบเรียลไทม์ พร้อมกราฟกำลังไฟย้อนหลัง และแจ้งเตือนทันทีเมื่อชาร์จใกล้เสร็จ ชาร์จเสร็จ หรือเกิดปัญหา' },
+  { id: 'nw3', date: '2026-11-28', tag: 'เคล็ดลับ', icon: 'battery', cls: 'p4', title: 'ชาร์จถึง 80% ดีกว่าชาร์จเต็มอย่างไร?',
+    excerpt: 'ช่วงหลัง 80% รถจะลดกำลังชาร์จลงมาก ทำให้เสียเวลาโดยไม่จำเป็น',
+    body: 'เมื่อแบตเตอรี่เกิน 80% ระบบจัดการแบตเตอรี่ของรถจะลดกำลังการชาร์จลงเพื่อป้องกันความร้อน ทำให้ 20% สุดท้ายอาจใช้เวลาพอ ๆ กับ 60% แรก การตั้งเป้าหมายไว้ที่ 80% สำหรับการใช้งานประจำวันจึงช่วยถนอมแบตเตอรี่ ประหยัดเวลา และเปิดหัวชาร์จให้ผู้ใช้คนถัดไปเร็วขึ้น' },
+  { id: 'nw4', date: '2026-11-20', tag: 'ประกาศ', icon: 'alert', cls: 'p2', title: 'ปิดปรับปรุงชั่วคราว Flashpoint ทองหล่อ',
+    excerpt: 'อัปเกรดระบบไฟฟ้าและหัวชาร์จ คาดว่าจะเปิดให้บริการอีกครั้งต้นปี 2570',
+    body: 'Flashpoint ทองหล่อปิดปรับปรุงชั่วคราวเพื่ออัปเกรดระบบไฟฟ้าและติดตั้งหัวชาร์จเร็ว DC เพิ่มเติม ระหว่างนี้แนะนำสถานีใกล้เคียง ได้แก่ Flashpoint อโศก–สุขุมวิท และ Flashpoint พระราม 9 ขออภัยในความไม่สะดวก' },
+];
